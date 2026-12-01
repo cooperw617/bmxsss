@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BMXSSS</title>
+<style>
+:root{--bg:#101820;--panel:#192936;--lime:#b8f36b;--cyan:#69dcff;--muted:#a9bac6;--white:#f4f8fb}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#263d4b,#101820 60%);color:var(--white);font-family:Arial,sans-serif}
+header{padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:1200px;margin:auto}
+.logo{font-weight:1000;letter-spacing:1px;font-size:24px}.logo span{color:var(--lime)}.tag{color:var(--muted);font-size:12px}
+main{max-width:1200px;margin:auto;padding:0 18px 30px}
+.panel{background:linear-gradient(145deg,#203644,#172631);border:1px solid #355064;border-radius:18px;padding:18px;box-shadow:0 12px 32px #0005}
+.menu{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+h1{font-size:clamp(30px,5vw,52px);margin:8px 0;color:var(--lime);line-height:1}
+h2{margin:0 0 12px;font-size:20px}p{color:var(--muted);line-height:1.5}
+button,select,input{font:inherit;border-radius:10px;border:1px solid #456174;background:#10202b;color:var(--white);padding:11px 13px}
+button{cursor:pointer;font-weight:800;transition:.15s}button:hover{transform:translateY(-1px);border-color:var(--lime)}
+.primary{background:var(--lime);color:#142018;border:0}.secondary{background:#274454}.wide{width:100%;margin:5px 0}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mode{min-height:104px;text-align:left;padding:14px}.mode strong{display:block;font-size:17px;margin-bottom:6px}.mode small{color:var(--muted);font-weight:400}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+label{display:block;color:var(--muted);font-size:13px;margin:12px 0 5px}
+#gameWrap{display:none}.gamehead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+canvas{width:100%;height:auto;display:block;border-radius:14px;background:#9bd7ed;border:2px solid #547284;touch-action:none}
+.hud{display:flex;gap:8px;flex-wrap:wrap}.stat{background:#10202b;border-radius:10px;padding:8px 12px;font-weight:800}.stat span{color:var(--lime)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}.controlbox{background:#10202b;border-radius:12px;padding:12px;color:var(--muted);font-size:13px}
+kbd{background:#304653;border:1px solid #5a7280;border-radius:5px;padding:3px 7px;color:white;font-weight:bold}
+#notice{color:var(--lime);font-weight:bold;min-height:22px;margin-top:8px}
+#cupList{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cup{padding:10px;border-radius:10px;background:#10202b;font-size:13px}.cup.done{border:1px solid var(--lime)}
+.hidden{display:none!important}.tiny{font-size:12px;color:var(--muted)}
+@media(max-width:760px){.menu{grid-template-columns:1fr}.controls{grid-template-columns:1fr}header{padding:14px}.modes{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div><div class="logo">BMX<span>SSS</span></div><div class="tag">DIRT TRACK • PRACTICE PARK</div></div><div class="tag">BMXSSS BROWSER GAME</div></header>
+<main>
+<section id="menu" class="menu">
+ <div class="panel">
+  <div class="tag">WELCOME TO BMXSSS</div><h1>RIDE YOUR<br>WAY.</h1>
+  <p>Race the dirt track, compete for cups, or cruise around the practice skate park and learn new tricks.</p>
+  <h2>Choose your mode</h2>
+  <div class="modes">
+   <button class="mode secondary" onclick="startGame('2d','dirt')"><strong>🏁 DIRT TRACK</strong><small>Race • beat rivals • win cups</small></button>
+   <button class="mode secondary" onclick="startGame('3d','practice')"><strong>🛹 PRACTICE SKATE PARK</strong><small>Free ride • ramps • tricks • no timer</small></button>
+   <button class="mode secondary" onclick="showCups()"><strong>🏆 DIRT TRACK CUPS</strong><small>Win races to reach the final</small></button>
+   <button class="mode secondary" onclick="showSettings()"><strong>⚙ CONTROLS</strong><small>Change your keyboard controls</small></button>
+  </div>
+  <div class="row" style="margin-top:14px">
+   <button class="primary" onclick="showFriend()">👥 FRIEND VS</button>
+   <button class="secondary" onclick="showCups()">🏆 CUP TOUR</button>
+  </div>
+ </div>
+ <div class="panel">
+  <h2>🏁 Your rider card</h2>
+  <label>Rider name</label><input id="riderName" value="Rider" maxlength="16" style="width:100%">
+  <label>Bike colour</label><select id="bikeColor" style="width:100%"><option value="#ff5b4d">Flame red</option><option value="#b8f36b">Lime green</option><option value="#69dcff">Ice blue</option><option value="#d99aff">Purple</option><option value="#f6c85f">Gold</option></select>
+  <div style="margin-top:18px" class="tag">YOUR PROGRESS</div>
+  <div class="hud" style="margin-top:8px"><div class="stat">Best score <span id="best">0</span></div><div class="stat">Cups won <span id="won">0</span></div></div>
+  <p class="tiny">Tip: land smoothly to keep your combo. Bigger tricks score more points!</p>
+ </div>
+</section>
+
+<section id="settings" class="panel hidden">
+ <h2>⚙ Adjustable controls</h2><p>Choose keys that suit you. Changes are saved on this device.</p>
+ <div id="keyFields" class="row"></div>
+ <button class="primary wide" onclick="saveControls()">SAVE CONTROLS</button><button class="secondary wide" onclick="backMenu()">BACK</button>
+</section>
+
+<section id="friend" class="panel hidden">
+ <h2>👥 Friend VS challenge</h2>
+ <p>Create a challenge code, send it to your friend, then both play the same course and compare scores.</p>
+ <button class="primary wide" onclick="makeCode()">CREATE CHALLENGE CODE</button>
+ <div id="challengeBox" class="hidden">
+  <div class="tag">YOUR CHALLENGE CODE</div><h1 id="challengeCode" style="font-size:38px"></h1>
+  <button class="secondary wide" onclick="copyCode()">COPY CODE</button>
+  <label>Enter your friend's code to play their challenge</label><input id="joinCode" placeholder="Example: BMX-4821" style="width:100%">
+  <button class="primary wide" onclick="joinCode()">PLAY FRIEND CHALLENGE</button>
+  <p class="tiny">This version makes shareable score challenges. It does not connect two devices live; you and your friend can compare the scores shown after each run.</p>
+ </div>
+ <button class="secondary wide" onclick="backMenu()">BACK</button>
+</section>
+
+<section id="cups" class="panel hidden">
+ <h2>🏆 Dirt Track Cup Tour</h2><p>Win each event to unlock the next one. Place first to advance.</p>
+ <div id="cupList"></div><div id="cupMessage" style="margin:12px 0;color:var(--lime);font-weight:bold"></div>
+ <button class="primary wide" onclick="startCup()">RIDE NEXT CUP ROUND</button><button class="secondary wide" onclick="backMenu()">BACK</button>
+</section>
+
+<section id="gameWrap" class="panel">
+ <div class="gamehead"><div><div class="tag" id="gameMode">2D STREET</div><h2 id="eventName">Free Ride</h2></div><div class="hud"><div class="stat">Score <span id="score">0</span></div><div class="stat">Combo <span id="combo">x1</span></div><div class="stat">Time <span id="time">60</span></div></div></div>
+ <canvas id="game" width="960" height="500"></canvas>
+ <div id="notice">Ride fast, jump and land safely!</div>
+ <div class="controls">
+  <div class="controlbox"><b>Keyboard</b><br><span id="keyHelp"></span><br><br><b>Touch:</b> hold the buttons below to ride and trick.</div>
+  <div class="controlbox"><b>Rider tips</b><br>Build speed, jump from ramps, use trick keys in the air and land with your bike level. A crash ends your combo.</div>
+ </div>
+ <div class="row" style="margin-top:10px">
+  <button class="secondary" onpointerdown="setTouch('left',true)" onpointerup="setTouch('left',false)" onpointerleave="setTouch('left',false)">◀ LEAN</button>
+  <button class="secondary" onpointerdown="setTouch('right',true)" onpointerup="setTouch('right',false)" onpointerleave="setTouch('right',false)">LEAN ▶</button>
+  <button class="secondary" onpointerdown="setTouch('jump',true)" onpointerup="setTouch('jump',false)" onpointerleave="setTouch('jump',false)">JUMP</button>
+  <button class="secondary" onpointerdown="setTouch('trick',true)" onpointerup="setTouch('trick',false)" onpointerleave="setTouch('trick',false)">TRICK</button>
+ </div>
+ <div class="row" style="margin-top:10px"><button class="primary" onclick="finishRun()">FINISH RUN</button><button class="secondary" onclick="backMenu()">EXIT TO MENU</button></div>
+</section>
+</main>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let mode='2d',runType='free',score=0,combo=1,timeLeft=60,gameOn=false,frame=0,world=0,air=0,vy=0,angle=0,speed=4,crashed=false,keys={},touch={},cupRound=0,friendCode='',joined=false;
+let best=+(localStorage.bmxBest||0),cupsWon=+(localStorage.bmxCups||0);
+document.getElementById('best').textContent=best;document.getElementById('won').textContent=cupsWon;
+let controls={left:'ArrowLeft',right:'ArrowRight',jump:' ',trick:'x'};
+const labels={left:'Lean left',right:'Lean right',jump:'Jump',trick:'Trick'};
+function hideAll(){['menu','settings','friend','cups','gameWrap'].forEach(id=>document.getElementById(id).classList.add('hidden'))}
+function backMenu(){gameOn=false;hideAll();document.getElementById('menu').classList.remove('hidden');document.getElementById('best').textContent=best;document.getElementById('won').textContent=cupsWon}
+function showSettings(){hideAll();document.getElementById('settings').classList.remove('hidden');let box=document.getElementById('keyFields');box.innerHTML='';Object.keys(controls).forEach(k=>{let d=document.createElement('div');d.style.minWidth='140px';d.innerHTML=`<label>${labels[k]}</label><input id="key_${k}" value="${controls[k]===' '?'Space':controls[k]}" style="width:100%">`;box.appendChild(d)})}
+function saveControls(){Object.keys(controls).forEach(k=>{let v=document.getElementById('key_'+k).value.trim();controls[k]=v==='Space'?' ':v||controls[k]});backMenu()}
+function showFriend(){hideAll();document.getElementById('friend').classList.remove('hidden')}
+function makeCode(){friendCode='BMX-'+Math.floor(1000+Math.random()*9000);document.getElementById('challengeCode').textContent=friendCode;document.getElementById('challengeBox').classList.remove('hidden')}
+function copyCode(){let t=friendCode;navigator.clipboard?.writeText(t);document.getElementById('notice').textContent='Challenge code: '+t}
+function joinCode(){let v=document.getElementById('joinCode').value.trim().toUpperCase();if(!/^BMX-\d{4}$/.test(v)){alert('Enter a valid BMX code, like BMX-4821');return}friendCode=v;joined=true;startGame('2d','friend')}
+function showCups(){hideAll();document.getElementById('cups').classList.remove('hidden');renderCups()}
+function renderCups(){let names=['Rookie Street Jam','Concrete Park Open','Big Air Challenge','Pro BMX Masters','Grand Park Championship'];document.getElementById('cupList').innerHTML=names.map((n,i)=>`<div class="cup ${i<cupRound?'done':''}">${i<cupRound?'✅':'🔒'} <b>Round ${i+1}</b><br>${n}<br><span class="tiny">${i<cupRound?'Completed':i===cupRound?'Ready to ride':'Win the previous round to unlock'}</span></div>`).join('');document.getElementById('cupMessage').textContent=cupRound>=5?'You completed the Dirt Track Cup Tour!':`Next up: ${names[cupRound]||'Cup complete'}`}
+function startCup(){if(cupRound>=5){cupRound=0}startGame(cupRound%2?'3d':'2d','cup')}
+function startGame(m,t){mode=m;runType=t;score=0;combo=1;timeLeft=60;frame=0;world=0;air=0;vy=0;angle=0;speed=4;crashed=false;gameOn=true;keys={};touch={};hideAll();document.getElementById('gameWrap').classList.remove('hidden');document.getElementById('gameMode').textContent=t==='practice'?'PRACTICE SKATE PARK':'DIRT TRACK';document.getElementById('eventName').textContent=t==='practice'?'Free Practice':t==='cup'?`Dirt Cup Round ${cupRound+1}`:t==='friend'?'Friend VS Dirt Race':'Dirt Track Race';document.getElementById('notice').textContent='Go! Build speed and land your tricks.';document.getElementById('keyHelp').textContent=`${pretty(controls.left)} / ${pretty(controls.right)} = lean • ${pretty(controls.jump)} = jump • ${pretty(controls.trick)} = trick`;draw();requestAnimationFrame(loop)}
+function pretty(k){return k===' '?'SPACE':k.replace('Arrow','')}
+window.addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;keys[e.key]=true;if(e.key.startsWith('Arrow')||e.key===' ')e.preventDefault()});
+window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;keys[e.key]=false});
+function down(k){let v=controls[k];return !!(keys[v]||keys[v.toLowerCase()]||touch[k])}
+function setTouch(k,v){touch[k]=v}
+function loop(){if(!gameOn)return;frame++;if(frame%60===0&&runType!=='practice'){timeLeft--;document.getElementById('time').textContent=timeLeft;if(timeLeft<=0){finishRun();return}}
+let left=down('left'),right=down('right'),jump=down('jump'),trick=down('trick');
+speed=Math.min(8,speed+(left||right?0.006:0.015));world+=speed;
+if(jump&&air===0){air=1;vy=-10;document.getElementById('notice').textContent='AIRBORNE! Hit trick to score.'}
+if(air>0){vy+=0.42;air+=vy*0.07;if(left)angle-=0.055;if(right)angle+=0.055;if(trick&&frame%9===0){score+=120*combo;combo=Math.min(5,combo+1);document.getElementById('notice').textContent='Nice trick! +'+(120*combo)+' points';}if(air>0&&air<1)air=1;
+if(air>0&&vy>0&&air>2.7){if(Math.abs(angle)>1.35){crashed=true;combo=1;score=Math.max(0,score-100);document.getElementById('notice').textContent='CRASH! Try to land straighter.';air=0;vy=0;angle=0}else{score+=Math.round(80*combo);document.getElementById('notice').textContent='Clean landing! +'+(80*combo);air=0;vy=0;angle=0;crashed=false}}}
+else {angle*=0.86;if(!crashed)score+=1}
+document.getElementById('score').textContent=score;document.getElementById('combo').textContent='x'+combo;draw();requestAnimationFrame(loop)}
+function draw(){
+ctx.clearRect(0,0,960,500);
+let sky=ctx.createLinearGradient(0,0,0,500);sky.addColorStop(0,'#78c9e6');sky.addColorStop(1,'#d5f0e8');ctx.fillStyle=sky;ctx.fillRect(0,0,960,500);
+ctx.fillStyle='#83b77a';for(let i=0;i<7;i++){let x=((i*180-world*.25)%1100+1100)%1100-100;ctx.beginPath();ctx.arc(x,260,85,Math.PI,0);ctx.fill()}
+if(mode==='2d')draw2d();else draw3d();
+}
+function draw2d(){
+ctx.fillStyle='#354a50';ctx.fillRect(0,385,960,115);ctx.fillStyle='#b2c6bd';ctx.fillRect(0,385,960,7);
+for(let i=0;i<8;i++){let x=((i*190-world)%1100+1100)%1100-100;ctx.fillStyle='#647b7d';ctx.beginPath();ctx.moveTo(x,385);ctx.lineTo(x+55,385);ctx.lineTo(x+100,330);ctx.lineTo(x+140,385);ctx.fill()}
+let bx=300,by=air?320-Math.min(150,Math.abs(vy)*5):365;drawBike(bx,by,angle);
+ctx.fillStyle='#17333c';ctx.font='bold 18px Arial';ctx.fillText('DIRT TRACK',25,35);ctx.fillText('JUMP THE DIRT RAMPS • LAND CLEAN',25,62);
+}
+function draw3d(){
+ctx.fillStyle='#496d70';ctx.beginPath();ctx.moveTo(0,390);ctx.lineTo(960,390);ctx.lineTo(700,210);ctx.lineTo(260,210);ctx.fill();
+ctx.strokeStyle='#d7e8dc';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,390);ctx.lineTo(960,390);ctx.moveTo(260,210);ctx.lineTo(700,210);ctx.stroke();
+for(let i=0;i<5;i++){let z=((i*150-world*.7)%800+800)%800;let x=480+(z-400)*.72;let y=390-z*.22;ctx.strokeStyle='#8da8a0';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-70+z*.08,y);ctx.lineTo(x+70-z*.08,y);ctx.stroke()}
+let scale=1+(air?0.1:0);ctx.save();ctx.translate(480,air?260:365);ctx.scale(scale,scale);drawBike(0,0,angle);ctx.restore();
+ctx.fillStyle='#17333c';ctx.font='bold 18px Arial';ctx.fillText('PRACTICE SKATE PARK',25,35);ctx.fillText('FREE RIDE • TRY TRICKS • HAVE FUN',25,62);
+}
+function drawBike(x,y,a){
+ctx.save();ctx.translate(x,y);ctx.rotate(a);
+let col=document.getElementById('bikeColor').value;
+ctx.lineWidth=6;ctx.strokeStyle='#17232b';ctx.beginPath();ctx.arc(-42,0,24,0,Math.PI*2);ctx.arc(42,0,24,0,Math.PI*2);ctx.stroke();
+ctx.strokeStyle=col;ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(-42,0);ctx.lineTo(-12,-34);ctx.lineTo(42,0);ctx.lineTo(-42,0);ctx.lineTo(8,-37);ctx.lineTo(42,0);ctx.stroke();
+ctx.strokeStyle='#17232b';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-12,-34);ctx.lineTo(-20,-48);ctx.moveTo(8,-37);ctx.lineTo(23,-48);ctx.stroke();
+ctx.fillStyle='#f2c49b';ctx.beginPath();ctx.arc(-2,-72,13,0,Math.PI*2);ctx.fill();
+ctx.strokeStyle='#20333c';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-2,-58);ctx.lineTo(-14,-35);ctx.lineTo(14,-22);ctx.moveTo(-12,-48);ctx.lineTo(16,-39);ctx.stroke();
+ctx.strokeStyle='#f2c49b';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(-12,-48);ctx.lineTo(-24,-31);ctx.moveTo(16,-39);ctx.lineTo(27,-30);ctx.stroke();
+ctx.restore();
+}
+function finishRun(){if(!gameOn)return;gameOn=false;best=Math.max(best,score);localStorage.bmxBest=best;document.getElementById('best').textContent=best;
+let msg=`Run finished! Score: ${score}.`;if(runType==='cup'){if(score>=2200){cupRound++;if(cupRound>=5){cupsWon++;localStorage.bmxCups=cupsWon;cupRound=0;msg+=' CUP TOUR WON!'}else msg+=' You qualified! Next cup unlocked.'}else msg+=' You need 2,200 points to qualify. Practise and try again.'}
+if(runType==='friend')msg+=` Challenge ${friendCode}: share your score with your friend and see who wins!`;
+document.getElementById('notice').textContent=msg;document.getElementById('eventName').textContent='Run complete';document.getElementById('score').textContent=score;document.getElementById('won').textContent=cupsWon;
+}
+</script>
+</body></html>
